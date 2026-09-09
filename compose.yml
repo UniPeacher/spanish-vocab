@@ -1,0 +1,18 @@
+services:
+  spanish-vocab:
+    build: .
+    container_name: spanish-vocab
+    restart: unless-stopped
+    ports:
+      - "5200:5200"
+    volumes:
+      - ./static:/app/static:ro
+      - ./main.py:/app/main.py:ro
+    env_file:
+      - .env
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M

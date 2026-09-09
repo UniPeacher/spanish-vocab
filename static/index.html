@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PalabraHub · 西班牙语词根助记词典</title>
+  <!-- Theme Init Script to avoid FOUC -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fbf7f4',
+              100: '#f5ede6',
+              500: '#c2410c', // Spanish Terracotta
+              600: '#9a3412',
+              700: '#7c2d12',
+            }
+          }
+        }
+      }
+    }
+
+
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #334155;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- Navigation Bar -->
+  <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="resetToHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-red-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-orange-500/20">
+          🇪🇸
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            PalabraHub
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">西语词源拆解 · 英语同源联想 · 动词智能变位</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-1 sm:space-x-2">
+        <!-- Dark Mode Toggle Button -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" title="切换深色/浅色模式">
+          <!-- Sun icon (for dark mode) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <!-- Moon icon (for light mode) -->
+          <svg id="moonIcon" class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- History Button -->
+        <button id="historyBtn" onclick="toggleHistoryDrawer()" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>历史 (<span id="historyCount">0</span>)</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" class="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors" title="模型接口设置">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Search Section -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 transition-all">
+      <form id="searchForm" action="javascript:void(0);" onsubmit="triggerSearch(); return false;" class="relative flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-grow">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <input 
+            type="text" 
+            id="wordInput" 
+            placeholder="输入西语单词或变位，如 recordar, escribí, esperanza..." 
+            class="w-full pl-10 pr-24 py-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-slate-800 text-base transition-all font-medium"
+            autocomplete="off"
+            autofocus
+          >
+          <button 
+            type="button" 
+            id="clearBtn"
+            onclick="clearInput()" 
+            class="hidden absolute inset-y-0 right-12 flex items-center pr-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <button 
+            type="button"
+            onclick="speakCurrentInput()"
+            title="发音"
+            class="absolute inset-y-0 right-2 flex items-center px-2 text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          </button>
+        </div>
+        <button 
+          type="button" 
+          id="submitBtn"
+          onclick="triggerSearch()"
+          class="sm:w-32 py-3.5 px-6 bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2 cursor-pointer select-none"
+        >
+          <span id="btnText">查词助记</span>
+          <svg id="btnSpinner" class="hidden animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+        </button>
+      </form>
+
+      <!-- Spanish Accents Virtual Keyboard & Quick Examples -->
+      <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-slate-400 dark:text-slate-500 font-medium mr-1">西语字母:</span>
+          <button type="button" onclick="insertChar('á')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">á</button>
+          <button type="button" onclick="insertChar('é')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">é</button>
+          <button type="button" onclick="insertChar('í')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">í</button>
+          <button type="button" onclick="insertChar('ó')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">ó</button>
+          <button type="button" onclick="insertChar('ú')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">ú</button>
+          <button type="button" onclick="insertChar('ñ')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded font-mono font-semibold transition-colors">ñ</button>
+          <button type="button" onclick="insertChar('ü')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">ü</button>
+          <button type="button" onclick="insertChar('¿')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">¿</button>
+          <button type="button" onclick="insertChar('¡')" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-400 rounded font-mono font-medium transition-colors">¡</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-slate-400 dark:text-slate-500">试一试:</span>
+          <button onclick="quickSearch('recordar')" class="text-amber-600 dark:text-amber-400 hover:underline">recordar</button>
+          <span class="text-slate-300 dark:text-slate-700">·</span>
+          <button onclick="quickSearch('escribir')" class="text-amber-600 dark:text-amber-400 hover:underline">escribir</button>
+          <span class="text-slate-300 dark:text-slate-700">·</span>
+          <button onclick="quickSearch('esperanza')" class="text-amber-600 dark:text-amber-400 hover:underline">esperanza</button>
+          <span class="text-slate-300 dark:text-slate-700">·</span>
+          <button onclick="quickSearch('hacer')" class="text-amber-600 dark:text-amber-400 hover:underline">hacer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="errorBox" class="hidden p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 flex items-start gap-3">
+      <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div class="flex-grow">
+        <div class="font-semibold text-sm">查询遇到问题</div>
+        <div id="errorMessage" class="text-sm mt-0.5"></div>
+      </div>
+      <button onclick="closeError()" class="text-red-400 hover:text-red-600 dark:hover:text-red-300">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="loadingBox" class="hidden space-y-4 animate-pulse">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="h-10 bg-slate-200 dark:bg-slate-800 rounded w-1/3"></div>
+        <div class="h-4 bg-slate-100 dark:bg-slate-800/60 rounded w-1/2"></div>
+        <div class="h-20 bg-slate-50 dark:bg-slate-800/40 rounded"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 h-48"></div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 h-48"></div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultBox" class="hidden space-y-6">
+
+      <!-- 1. Header Card (Word + Audio + Phonetic + POS) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 relative overflow-hidden transition-colors">
+        <div class="absolute -right-8 -bottom-8 opacity-5 dark:opacity-[0.03] text-9xl font-serif pointer-events-none select-none text-slate-900 dark:text-white">
+          ES
+        </div>
+        
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <h2 id="resWord" class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white font-serif tracking-tight"></h2>
+              <button id="resAudioBtn" onclick="speakCurrentWord()" title="播放西语发音" class="p-2 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+            </div>
+            
+            <div class="flex items-center gap-2 mt-2 flex-wrap text-sm">
+              <span id="resPhonetic" class="text-slate-500 dark:text-slate-400 font-mono"></span>
+              <span id="resPos" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/50"></span>
+              <span id="resVerbBadge" class="hidden px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/50"></span>
+            </div>
+
+            <div id="resInputNotice" class="hidden mt-2 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-900/50 px-2.5 py-1 rounded inline-block"></div>
+          </div>
+        </div>
+
+        <!-- Definitions & Examples -->
+        <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">中文释义</h3>
+            <div id="resDefinitions" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Columns Grid: Roots & Cognates -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Card: Etymology & Roots -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span class="p-1.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              </span>
+              <h3 class="font-bold text-slate-900 dark:text-white text-base">词根词缀与词源拆解</h3>
+            </div>
+
+            <p id="resOrigin" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4"></p>
+
+            <!-- Prefix / Root / Suffix Badges -->
+            <div class="grid grid-cols-1 gap-2.5 mb-4">
+              <div id="resPrefixBox" class="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800 flex items-start gap-2 text-xs">
+                <span class="font-bold text-slate-700 dark:text-slate-300 w-12 flex-shrink-0">前缀:</span>
+                <span id="resPrefixVal" class="text-slate-600 dark:text-slate-400"></span>
+              </div>
+              <div id="resRootBox" class="p-2.5 bg-amber-50/70 dark:bg-amber-950/30 rounded-xl border border-amber-100 dark:border-amber-900/50 flex items-start gap-2 text-xs">
+                <span class="font-bold text-amber-900 dark:text-amber-300 w-12 flex-shrink-0">词根:</span>
+                <span id="resRootVal" class="text-amber-800 dark:text-amber-200 font-medium"></span>
+              </div>
+              <div id="resSuffixBox" class="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800 flex items-start gap-2 text-xs">
+                <span class="font-bold text-slate-700 dark:text-slate-300 w-12 flex-shrink-0">后缀:</span>
+                <span id="resSuffixVal" class="text-slate-600 dark:text-slate-400"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Memory Tip / Mnemonic -->
+          <div class="mt-2 p-3.5 bg-gradient-to-r from-amber-500/10 to-orange-500/10 dark:from-amber-950/40 dark:to-orange-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300 mb-1">
+              <span>💡 词根记忆口诀</span>
+            </div>
+            <p id="resMemoryTip" class="text-xs text-amber-950 dark:text-amber-200 leading-relaxed font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Card: English Cognates -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span class="p-1.5 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              </span>
+              <h3 class="font-bold text-slate-900 dark:text-white text-base">英语同源词联想 (Cognates)</h3>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">利用已知英语词汇联想西语，双向强化构词网络：</p>
+            <div id="resCognates" class="space-y-3"></div>
+          </div>
+          
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500">
+            语言学提示：英语中约 30% 词汇源自拉丁语或古法语，与西语共享大量相同词根。
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. Verb Conjugation Table Card (Only if verb) -->
+      <div id="resConjugationCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-6 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="p-1.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </span>
+              <h3 class="font-bold text-slate-900 dark:text-white text-lg">动词全时态变位表</h3>
+              <span id="resConjRegular" class="text-xs px-2 py-0.5 rounded font-semibold"></span>
+            </div>
+            <p id="resConjNotes" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+
+          <!-- Non-finite Forms (Gerundio & Participio) -->
+          <div class="flex items-center gap-2 text-xs">
+            <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg">
+              <span class="text-slate-400 dark:text-slate-500">现在分词:</span>
+              <span id="resGerundio" class="font-semibold text-slate-800 dark:text-slate-200 ml-1"></span>
+            </div>
+            <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg">
+              <span class="text-slate-400 dark:text-slate-500">过去分词:</span>
+              <span id="resParticipio" class="font-semibold text-slate-800 dark:text-slate-200 ml-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conjugation Tense Grid -->
+        <div id="conjugationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Tenses inserted dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- History Drawer -->
+  <div id="historyDrawer" class="fixed inset-y-0 right-0 w-80 max-w-full bg-white dark:bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col border-l border-slate-200 dark:border-slate-800">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-1.5 text-sm">
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>查词历史</span>
+      </h3>
+      <div class="flex items-center gap-2">
+        <button onclick="clearHistory()" class="text-xs text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors">清空</button>
+        <button onclick="toggleHistoryDrawer()" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="historyList" class="flex-grow overflow-y-auto p-3 space-y-1.5 custom-scrollbar text-sm"></div>
+  </div>
+  <div id="historyOverlay" onclick="toggleHistoryDrawer()" class="fixed inset-0 bg-black/40 z-40 hidden backdrop-blur-[2px]"></div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
+          <span>⚙️ 模型与接口配置</span>
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        默认使用服务器预设的后台模型配置。若需使用自己的 API Key 或自定义 OpenAI 兼容接口，可在此填写覆盖：
+      </p>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Base URL</label>
+          <input id="cfgBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Key</label>
+          <input id="cfgApiKey" type="password" placeholder="sk-..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Model Name</label>
+          <input id="cfgModel" type="text" placeholder="deepseek-chat" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <button onclick="resetSettings()" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">恢复后台默认</button>
+        <div class="flex gap-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">取消</button>
+          <button onclick="saveSettings()" class="px-4 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow-sm">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 text-center text-xs text-slate-400 dark:text-slate-500 transition-colors">
+    PalabraHub · 零外部数据库依赖 · 纯 AI 结构化驱动西语助记 · 运行于 uni-vps
+  </footer>
+
+  <script>
+    // Theme Switcher Logic
+    function initTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      updateThemeIcons(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      const sun = document.getElementById('sunIcon');
+      const moon = document.getElementById('moonIcon');
+      if (isDark) {
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+      } else {
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+      }
+    }
+
+    // State
+    let currentWordData = null;
+
+
+
+    const PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros/-as', 'vosotros/-as', 'ellos / ellas / uds.'];
+    const TENSE_NAMES = {
+      'presente': '陈述式现在时 (Presente)',
+      'indefinido': '简单过去时 (Indefinido)',
+      'imperfecto': '未完成过去时 (Imperfecto)',
+      'futuro': '简单将来时 (Futuro)',
+      'condicional': '条件式 (Condicional)',
+      'subjuntivo_presente': '虚拟式现在时 (Subjuntivo)',
+      'imperativo': '命令式 (Imperativo)'
+    };
+
+    // Load history from localStorage
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('es_history') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(word, definition) {
+      if (!word) return;
+      let list = getHistory().filter(item => item.word.toLowerCase() !== word.toLowerCase());
+      list.unshift({ word, definition: definition || '', time: Date.now() });
+      if (list.length > 50) list = list.slice(0, 50);
+      localStorage.setItem('es_history', JSON.stringify(list));
+
+    updateHistoryUI();
+    }
+
+    function updateHistoryUI() {
+      const list = getHistory();
+      document.getElementById('historyCount').innerText = list.length;
+      const container = document.getElementById('historyList');
+      if (!list.length) {
+        container.innerHTML = '<div class="text-center text-slate-400 dark:text-slate-500 py-8 text-xs">暂无查词历史</div>';
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div onclick="quickSearch('${item.word}')" class="p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all flex items-center justify-between group">
+          <div>
+            <div class="font-bold text-slate-800 dark:text-slate-100 text-sm group-hover:text-amber-600 dark:group-hover:text-amber-400">${item.word}</div>
+            <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">${item.definition || ''}</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      if (confirm('确定要清空查词历史记录吗？')) {
+        localStorage.removeItem('es_history');
+
+    updateHistoryUI();
+      }
+    }
+
+    function toggleHistoryDrawer() {
+      const drawer = document.getElementById('historyDrawer');
+      const overlay = document.getElementById('historyOverlay');
+      const isOpen = !drawer.classList.contains('translate-x-full');
+      if (isOpen) {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+      } else {
+
+    updateHistoryUI();
+        drawer.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    // Virtual Keyboard
+    function insertChar(ch) {
+      const input = document.getElementById('wordInput');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const val = input.value;
+      input.value = val.substring(0, start) + ch + val.substring(end);
+      input.focus();
+      input.selectionStart = input.selectionEnd = start + ch.length;
+      toggleClearBtn();
+    }
+
+    function clearInput() {
+      const input = document.getElementById('wordInput');
+      input.value = '';
+      input.focus();
+      toggleClearBtn();
+    }
+
+    function toggleClearBtn() {
+      const input = document.getElementById('wordInput');
+      const btn = document.getElementById('clearBtn');
+      if (input.value) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('wordInput').addEventListener('input', toggleClearBtn);
+
+    document.getElementById('wordInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerSearch();
+      }
+    });
+
+
+    // Audio Pronunciation
+    function speakCurrentInput() {
+      const val = document.getElementById('wordInput').value.trim();
+      if (val) playSpeech(val);
+    }
+
+    function speakCurrentWord() {
+      if (currentWordData && currentWordData.word) {
+        playSpeech(currentWordData.word);
+      }
+    }
+
+    function playSpeech(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('当前浏览器不支持语音朗读功能');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Search Execution
+    async function quickSearch(word) {
+      document.getElementById('wordInput').value = word;
+      toggleClearBtn();
+      const drawer = document.getElementById('historyDrawer');
+      if (!drawer.classList.contains('translate-x-full')) {
+        toggleHistoryDrawer();
+      }
+      await doSearch(word);
+    }
+
+    
+    function triggerSearch() {
+      const word = document.getElementById('wordInput').value.trim();
+      if (!word) {
+        document.getElementById('wordInput').focus();
+        return;
+      }
+      doSearch(word);
+    }
+
+    async function handleSearch(e) {
+      e.preventDefault();
+      const word = document.getElementById('wordInput').value.trim();
+      if (!word) return;
+      await doSearch(word);
+    }
+
+    async function doSearch(word) {
+      closeError();
+      setLoading(true);
+      document.getElementById('resultBox').classList.add('hidden');
+
+      const customCfg = getStoredSettings();
+
+      const payload = {
+        word: word,
+        api_key: customCfg.apiKey || null,
+        base_url: customCfg.baseUrl || null,
+        model: customCfg.model || null
+      };
+
+      try {
+        const resp = await fetch('/api/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.detail || `请求失败 (${resp.status})`);
+        }
+
+        currentWordData = data;
+        renderResult(data);
+        const def = data.chinese_definitions?.[0]?.meaning || '';
+        saveHistoryItem(data.word || word, def);
+      } catch (err) {
+        console.error('Lookup Error:', err);
+        showError(err.message || '网络连接异常，请重试');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById('submitBtn');
+      const text = document.getElementById('btnText');
+      const spinner = document.getElementById('btnSpinner');
+      const loadingBox = document.getElementById('loadingBox');
+
+      if (isLoading) {
+        btn.disabled = true;
+        text.innerText = '分析中...';
+        spinner.classList.remove('hidden');
+        loadingBox.classList.remove('hidden');
+      } else {
+        btn.disabled = false;
+        text.innerText = '查词助记';
+        spinner.classList.add('hidden');
+        loadingBox.classList.add('hidden');
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      const txt = document.getElementById('errorMessage');
+      txt.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    function closeError() {
+      document.getElementById('errorBox').classList.add('hidden');
+    }
+
+    function resetToHome() {
+      document.getElementById('wordInput').value = '';
+      toggleClearBtn();
+      document.getElementById('resultBox').classList.add('hidden');
+      closeError();
+    }
+
+    // Render Function
+    function renderResult(data) {
+    try {
+      document.getElementById('resultBox').classList.remove('hidden');
+
+      // Header
+      document.getElementById('resWord').innerText = data.word;
+      document.getElementById('resPhonetic').innerText = data.phonetic || '';
+      document.getElementById('resPos').innerText = data.part_of_speech || '';
+      
+      const verbBadge = document.getElementById('resVerbBadge');
+      if (data.is_verb) {
+        verbBadge.innerText = '动词';
+        verbBadge.classList.remove('hidden');
+      } else {
+        verbBadge.classList.add('hidden');
+      }
+
+      const inputNotice = document.getElementById('resInputNotice');
+      if (data.input_word && data.input_word.toLowerCase() !== data.word.toLowerCase()) {
+        inputNotice.innerText = `查询变位原形：${data.word}（您输入了：${data.input_word}）`;
+        inputNotice.classList.remove('hidden');
+      } else {
+        inputNotice.classList.add('hidden');
+      }
+
+      // Definitions
+      const defContainer = document.getElementById('resDefinitions');
+      defContainer.innerHTML = (data.chinese_definitions || []).map(d => `
+        <div class="flex items-start gap-2 text-sm">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0"></span>
+          <div>
+            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(d.meaning)}</span>
+            ${d.context ? `<span class="text-xs text-slate-500 dark:text-slate-400 ml-2 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded">搭配/语境：${escapeHtml(d.context)}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Etymology & Roots
+      const roots = data.etymology_and_roots || {};
+      document.getElementById('resOrigin').innerText = roots.origin || '未提供词源起源简述。';
+      
+      const prefix = roots.prefix;
+      const prefixVal = document.getElementById('resPrefixVal');
+      if (prefix && prefix.part && prefix.part !== 'null') {
+        prefixVal.innerText = `${prefix.part} (${prefix.meaning || ''})`;
+        document.getElementById('resPrefixBox').classList.remove('hidden');
+      } else {
+        document.getElementById('resPrefixBox').classList.add('hidden');
+      }
+
+      const root = roots.root || {};
+      document.getElementById('resRootVal').innerText = root.part ? `${root.part} (${root.meaning || ''})` : '未识别独立词根';
+
+      const suffix = roots.suffix;
+      const suffixVal = document.getElementById('resSuffixVal');
+      if (suffix && suffix.part && suffix.part !== 'null') {
+        suffixVal.innerText = `${suffix.part} (${suffix.meaning || ''})`;
+        document.getElementById('resSuffixBox').classList.remove('hidden');
+      } else {
+        document.getElementById('resSuffixBox').classList.add('hidden');
+      }
+
+      document.getElementById('resMemoryTip').innerText = roots.memory_tip || '暂无口诀。';
+
+      // English Cognates
+      const cognates = data.english_cognates || [];
+      const cognatesContainer = document.getElementById('resCognates');
+      if (cognates.length === 0) {
+        cognatesContainer.innerHTML = '<div class="text-xs text-slate-400 dark:text-slate-500">暂无直接英语同源词</div>';
+      } else {
+        cognatesContainer.innerHTML = cognates.map(c => `
+          <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-indigo-900 dark:text-indigo-300 font-mono text-sm">${escapeHtml(c.english_word)}</span>
+              <span class="text-[10px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 px-1.5 py-0.5 rounded font-medium">同源词</span>
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${escapeHtml(c.relation)}</div>
+          </div>
+        `).join('');
+      }
+
+      // Verb Conjugation Table
+      const conjCard = document.getElementById('resConjugationCard');
+      if (data.is_verb && data.conjugation) {
+        conjCard.classList.remove('hidden');
+        const conj = data.conjugation;
+
+        const regSpan = document.getElementById('resConjRegular');
+        if (conj.is_regular) {
+          regSpan.innerText = '规则变位';
+          regSpan.className = 'text-xs px-2 py-0.5 rounded font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
+        } else {
+          regSpan.innerText = '不规则变位';
+          regSpan.className = 'text-xs px-2 py-0.5 rounded font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60';
+        }
+
+        document.getElementById('resConjNotes').innerText = conj.notes || '';
+        document.getElementById('resGerundio').innerText = conj.gerundio || '-';
+        document.getElementById('resParticipio').innerText = conj.participio || '-';
+
+        // Render Tenses
+        const tenses = conj.tenses || {};
+        const grid = document.getElementById('conjugationGrid');
+        grid.innerHTML = Object.entries(tenses).map(([key, persons]) => {
+          const title = TENSE_NAMES[key] || key;
+          const isImperative = key.includes('imperativo');
+          const personLabels = isImperative 
+            ? ['-', 'tú', 'usted', 'nosotros', 'vosotros', 'ustedes'] 
+            : ['yo', 'tú', 'él/ella/ud', 'nosotros', 'vosotros', 'ellos/ellas/uds'];
+
+          return `
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-slate-200 dark:border-slate-700/80">
+              <div class="font-bold text-xs text-slate-700 dark:text-slate-300 mb-2.5 pb-1.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <span>${title}</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                ${(persons || []).map((form, idx) => `
+                  <div class="flex items-center justify-between py-0.5 px-1 rounded hover:bg-white dark:hover:bg-slate-700/60 transition-colors">
+                    <span class="text-slate-400 dark:text-slate-500 text-[11px] font-mono">${personLabels[idx] || ''}</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100 tracking-tight">${escapeHtml(form || '-')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        conjCard.classList.add('hidden');
+      }
+
+      // Smooth scroll to results
+      document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (renderErr) {
+      console.error('Render error:', renderErr);
+      showError('数据渲染异常: ' + renderErr.message);
+    }
+  }
+
+    function formatBoldText(str) {
+      if (!str) return '';
+      return escapeHtml(str).replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-600 dark:text-amber-400 font-bold">$1</strong>');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      const cfg = getStoredSettings();
+      document.getElementById('cfgBaseUrl').value = cfg.baseUrl || '';
+      document.getElementById('cfgApiKey').value = cfg.apiKey || '';
+      document.getElementById('cfgModel').value = cfg.model || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const cfg = {
+        baseUrl: document.getElementById('cfgBaseUrl').value.trim(),
+        apiKey: document.getElementById('cfgApiKey').value.trim(),
+        model: document.getElementById('cfgModel').value.trim()
+      };
+      localStorage.setItem('es_ai_settings', JSON.stringify(cfg));
+      closeSettingsModal();
+      alert('设置已保存');
+    }
+
+    function resetSettings() {
+      localStorage.removeItem('es_ai_settings');
+      document.getElementById('cfgBaseUrl').value = '';
+      document.getElementById('cfgApiKey').value = '';
+      document.getElementById('cfgModel').value = '';
+      alert('已恢复为后台默认配置');
+    }
+
+    function getStoredSettings() {
+      try {
+        return JSON.parse(localStorage.getItem('es_ai_settings') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // Init
+    initTheme();
+
+    updateHistoryUI();
+
+
+  </script>
+
+  <!-- Back to Top / Search Button -->
+  <button 
+    id="backToTopBtn" 
+    onclick="scrollToSearch()" 
+    title="回到顶部搜索" 
+    class="fixed bottom-6 right-6 z-40 p-3.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform translate-y-16 opacity-0 pointer-events-none focus:outline-none flex items-center justify-center group"
+  >
+    <svg class="w-5 h-5 transition-transform group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+    </svg>
+  </button>
+</body>
+</html>
