@@ -3,8 +3,12 @@ services:
     build: .
     container_name: spanish-vocab
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
-      - "5200:5200"
+      - "127.0.0.1:5200:5200"
     volumes:
       - ./static:/app/static:ro
       - ./main.py:/app/main.py:ro

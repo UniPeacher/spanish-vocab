@@ -15,7 +15,7 @@
 
   </script>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -110,6 +110,7 @@
             placeholder="输入西语单词或变位，如 recordar, escribí, esperanza..." 
             class="w-full pl-10 pr-24 py-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-slate-800 text-base transition-all font-medium"
             autocomplete="off"
+            maxlength="100"
             autofocus
           >
           <button 
@@ -359,23 +360,13 @@
       </div>
 
       <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-        默认使用服务器预设的后台模型配置。若需使用自己的 API Key 或自定义 OpenAI 兼容接口，可在此填写覆盖：
+        默认使用服务器预设的后台模型配置。若需使用自己的 API Key（仍走服务器统一网关），可在此填写覆盖：
       </p>
 
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Base URL</label>
-          <input id="cfgBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
-        </div>
-
-        <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Key</label>
           <input id="cfgApiKey" type="password" placeholder="sk-..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Model Name</label>
-          <input id="cfgModel" type="text" placeholder="deepseek-chat" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:ring-1 focus:ring-amber-500 focus:outline-none">
         </div>
       </div>
 
@@ -421,9 +412,6 @@
     // State
     let currentWordData = null;
 
-
-
-    const PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros/-as', 'vosotros/-as', 'ellos / ellas / uds.'];
     const TENSE_NAMES = {
       'presente': '陈述式现在时 (Presente)',
       'indefinido': '简单过去时 (Indefinido)',
@@ -450,7 +438,7 @@
       if (list.length > 50) list = list.slice(0, 50);
       localStorage.setItem('es_history', JSON.stringify(list));
 
-    updateHistoryUI();
+      updateHistoryUI();
     }
 
     function updateHistoryUI() {
@@ -462,10 +450,10 @@
         return;
       }
       container.innerHTML = list.map(item => `
-        <div onclick="quickSearch('${item.word}')" class="p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all flex items-center justify-between group">
+        <div data-word="${escapeHtml(item.word)}" class="p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/80 cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all flex items-center justify-between group">
           <div>
-            <div class="font-bold text-slate-800 dark:text-slate-100 text-sm group-hover:text-amber-600 dark:group-hover:text-amber-400">${item.word}</div>
-            <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">${item.definition || ''}</div>
+            <div class="font-bold text-slate-800 dark:text-slate-100 text-sm group-hover:text-amber-600 dark:group-hover:text-amber-400">${escapeHtml(item.word)}</div>
+            <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">${escapeHtml(item.definition || '')}</div>
           </div>
           <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </div>
@@ -476,7 +464,7 @@
       if (confirm('确定要清空查词历史记录吗？')) {
         localStorage.removeItem('es_history');
 
-    updateHistoryUI();
+        updateHistoryUI();
       }
     }
 
@@ -489,7 +477,7 @@
         overlay.classList.add('hidden');
       } else {
 
-    updateHistoryUI();
+        updateHistoryUI();
         drawer.classList.remove('translate-x-full');
         overlay.classList.remove('hidden');
       }
@@ -529,8 +517,14 @@
     document.getElementById('wordInput').addEventListener('keydown', function(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        triggerSearch();
+        if (!document.getElementById('submitBtn').disabled) triggerSearch();
       }
+    });
+
+    // 历史条目点击走事件委托，词目文本已转义，不拼内联 onclick
+    document.getElementById('historyList').addEventListener('click', function(e) {
+      const entry = e.target.closest('[data-word]');
+      if (entry) quickSearch(entry.dataset.word);
     });
 
 
@@ -579,13 +573,6 @@
       doSearch(word);
     }
 
-    async function handleSearch(e) {
-      e.preventDefault();
-      const word = document.getElementById('wordInput').value.trim();
-      if (!word) return;
-      await doSearch(word);
-    }
-
     async function doSearch(word) {
       closeError();
       setLoading(true);
@@ -595,9 +582,7 @@
 
       const payload = {
         word: word,
-        api_key: customCfg.apiKey || null,
-        base_url: customCfg.baseUrl || null,
-        model: customCfg.model || null
+        api_key: customCfg.apiKey || null
       };
 
       try {
@@ -766,7 +751,7 @@
         const tenses = conj.tenses || {};
         const grid = document.getElementById('conjugationGrid');
         grid.innerHTML = Object.entries(tenses).map(([key, persons]) => {
-          const title = TENSE_NAMES[key] || key;
+          const title = escapeHtml(TENSE_NAMES[key] || key);
           const isImperative = key.includes('imperativo');
           const personLabels = isImperative 
             ? ['-', 'tú', 'usted', 'nosotros', 'vosotros', 'ustedes'] 
@@ -800,11 +785,6 @@
     }
   }
 
-    function formatBoldText(str) {
-      if (!str) return '';
-      return escapeHtml(str).replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-600 dark:text-amber-400 font-bold">$1</strong>');
-    }
-
     function escapeHtml(text) {
       if (!text) return '';
       return String(text)
@@ -818,9 +798,7 @@
     // Settings Modal
     function openSettingsModal() {
       const cfg = getStoredSettings();
-      document.getElementById('cfgBaseUrl').value = cfg.baseUrl || '';
       document.getElementById('cfgApiKey').value = cfg.apiKey || '';
-      document.getElementById('cfgModel').value = cfg.model || '';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -830,9 +808,7 @@
 
     function saveSettings() {
       const cfg = {
-        baseUrl: document.getElementById('cfgBaseUrl').value.trim(),
-        apiKey: document.getElementById('cfgApiKey').value.trim(),
-        model: document.getElementById('cfgModel').value.trim()
+        apiKey: document.getElementById('cfgApiKey').value.trim()
       };
       localStorage.setItem('es_ai_settings', JSON.stringify(cfg));
       closeSettingsModal();
@@ -841,9 +817,7 @@
 
     function resetSettings() {
       localStorage.removeItem('es_ai_settings');
-      document.getElementById('cfgBaseUrl').value = '';
       document.getElementById('cfgApiKey').value = '';
-      document.getElementById('cfgModel').value = '';
       alert('已恢复为后台默认配置');
     }
 

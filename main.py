@@ -1,14 +1,19 @@
 import os
 import json
 import re
+import logging
+from collections import OrderedDict
+from typing import Optional, Any
+
 import httpx
-from typing import Optional, Dict, Any
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-CACHE: Dict[str, Any] = {}
+logger = logging.getLogger("palabrahub")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+CACHE: "OrderedDict[str, Any]" = OrderedDict()
 CACHE_LIMIT = 500
 
 DEFAULT_API_KEY = os.getenv("AI_API_KEY", "")
@@ -25,14 +30,6 @@ async def add_no_cache_header(request, call_next):
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
     return response
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 SYSTEM_PROMPT = """你是一位精通西班牙语词源学、印欧语系历史语言学、对比语言学以及对外西班牙语教学（ELE）的权威专家。
 用户将输入一个西班牙语单词（可能是原形不定式，也可能是某种变位或变形）。
@@ -89,49 +86,50 @@ SYSTEM_PROMPT = """你是一位精通西班牙语词源学、印欧语系历史�
 
 class LookupRequest(BaseModel):
     word: str = Field(..., min_length=1, max_length=100)
-    api_key: Optional[str] = None
-    base_url: Optional[str] = None
-    model: Optional[str] = None
+    api_key: Optional[str] = Field(default=None, max_length=200)
 
 @app.get("/api/health")
 def health():
-    return {
-        "status": "ok",
-        "has_default_key": bool(DEFAULT_API_KEY),
-        "default_model": DEFAULT_MODEL,
-        "default_base_url": DEFAULT_BASE_URL,
-        "cached_words_count": len(CACHE)
-    }
+    return {"status": "ok"}
+
+def _cacheable(data: Any) -> bool:
+    """AI 返回结构必须通过基本校验才允许进入共享缓存。"""
+    if not isinstance(data, dict):
+        return False
+    word = data.get("word")
+    if not isinstance(word, str) or not word or len(word) > 100:
+        return False
+    defs = data.get("chinese_definitions")
+    if defs is not None:
+        if not isinstance(defs, list) or len(defs) > 20:
+            return False
+        for d in defs:
+            if not isinstance(d, dict) or not isinstance(d.get("meaning", ""), str):
+                return False
+    return True
 
 @app.post("/api/lookup")
 async def lookup_word(req: LookupRequest):
     word = req.word.strip()
     if not word:
         raise HTTPException(status_code=400, detail="查询单词不能为空")
-    
+
     clean_word = word.lower()
-    
-    using_custom_creds = bool(req.api_key or req.base_url or req.model)
-    if not using_custom_creds and clean_word in CACHE:
+
+    using_server_key = not req.api_key
+    if using_server_key and clean_word in CACHE:
+        CACHE.move_to_end(clean_word)
         return CACHE[clean_word]
 
     api_key = req.api_key or DEFAULT_API_KEY
-    base_url = (req.base_url or DEFAULT_BASE_URL).rstrip("/")
-    model = req.model or DEFAULT_MODEL
-
     if not api_key:
         raise HTTPException(
             status_code=400,
             detail="缺少 API Key。请在页面右上角设置中配置您的 API Key，或在服务器环境变量配置 AI_API_KEY。"
         )
 
-    endpoint = f"{base_url}/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
     payload = {
-        "model": model,
+        "model": DEFAULT_MODEL,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"请解析西班牙语词汇：{word}"}
@@ -142,41 +140,50 @@ async def lookup_word(req: LookupRequest):
 
     try:
         async with httpx.AsyncClient(timeout=40.0) as client:
-            resp = await client.post(endpoint, headers=headers, json=payload)
-            if resp.status_code != 200:
-                detail = resp.text
-                try:
-                    err_json = resp.json()
-                    detail = err_json.get("error", {}).get("message", resp.text)
-                except Exception:
-                    pass
-                raise HTTPException(status_code=resp.status_code, detail=f"AI 服务接口报错 ({resp.status_code}): {detail}")
-            
-            data = resp.json()
-            raw_content = data["choices"][0]["message"]["content"].strip()
-            
-            raw_content = re.sub(r"^```json\s*", "", raw_content)
-            raw_content = re.sub(r"^```\s*", "", raw_content)
-            raw_content = re.sub(r"\s*```$", "", raw_content)
-            
-            parsed_data = json.loads(raw_content)
+            resp = await client.post(
+                f"{DEFAULT_BASE_URL}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json"
+                },
+                json=payload
+            )
 
-            if not using_custom_creds:
+        if resp.status_code != 200:
+            logger.warning("上游 %s 返回 %s: %s", DEFAULT_BASE_URL, resp.status_code, resp.text[:500])
+            raise HTTPException(status_code=502, detail="AI 服务接口报错，请稍后重试")
+
+        raw_content = resp.json()["choices"][0]["message"]["content"].strip()
+        raw_content = re.sub(r"^```(?:json)?\s*", "", raw_content)
+        raw_content = re.sub(r"\s*```$", "", raw_content)
+        parsed_data = json.loads(raw_content)
+
+        if not isinstance(parsed_data, dict):
+            raise ValueError("AI 返回的不是 JSON 对象")
+
+        if using_server_key:
+            if _cacheable(parsed_data):
                 if len(CACHE) >= CACHE_LIMIT:
-                    first_k = next(iter(CACHE))
-                    del CACHE[first_k]
+                    CACHE.popitem(last=False)
                 CACHE[clean_word] = parsed_data
+            else:
+                logger.warning("AI 返回未通过结构校验，不入缓存: %.200s", str(parsed_data))
 
-            return parsed_data
+        return parsed_data
 
     except json.JSONDecodeError as e:
-        raise HTTPException(status_code=500, detail=f"AI 返回的数据不是合法 JSON: {str(e)}")
+        logger.warning("AI 返回非合法 JSON: %s", e)
+        raise HTTPException(status_code=502, detail="AI 返回的数据不是合法 JSON，请重试")
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="请求 AI 模型接口超时，请稍后重试")
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"服务处理异常: {str(e)}")
+    except (KeyError, IndexError, ValueError) as e:
+        logger.warning("处理 AI 响应失败: %s", e)
+        raise HTTPException(status_code=502, detail="AI 响应格式异常，请重试")
+    except Exception:
+        logger.exception("查询处理异常")
+        raise HTTPException(status_code=500, detail="服务处理异常，请稍后重试")
 
 if os.path.exists("static"):
     app.mount("/", StaticFiles(directory="static", html=True), name="static")
