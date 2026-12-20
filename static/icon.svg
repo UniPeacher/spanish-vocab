@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CC552E"/>
+      <stop offset="55%" stop-color="#B84323"/>
+      <stop offset="100%" stop-color="#8C2C14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#F6B88D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F6B88D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Full-bleed background safe for rounded and maskable crops -->
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <rect width="128" height="128" fill="url(#glow)"/>
+  <!-- Editorial serif "P" + ochre underline strictly inside 80% maskable safe zone (24..104) -->
+  <g transform="translate(0, 1)">
+    <!-- Serif P: vertical stem with top & bottom serifs, modulated bowl -->
+    <path fill="#FAF7F2" d="
+      M36 28
+      h29.5
+      c14.8 0 24.5 7.4 24.5 19.6
+      c0 12.6-9.8 20.4-25.2 20.4
+      H52.5
+      v18.8
+      c0 3.2 0.8 4.4 5.5 4.8
+      l2.8 0.2
+      V95
+      H36
+      v-3.2
+      l2.6-0.2
+      c4.5-0.4 5.4-1.6 5.4-4.8
+      V36.4
+      c0-3.2-0.9-4.4-5.4-4.8
+      L36 31.4
+      V28z
+      M52.5 33.4
+      v29.2
+      h10.8
+      c10.2 0 16.2-5.4 16.2-15
+      c0-9.1-5.6-14.2-15.8-14.2
+      H52.5z
+    "/>
+    <!-- Subtle editorial ochre rule beneath the serif P -->
+    <rect x="38" y="100" width="52" height="4.5" rx="2.25" fill="#EBC273"/>
+  </g>
+</svg>
