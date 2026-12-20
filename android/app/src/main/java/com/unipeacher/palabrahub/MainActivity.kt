@@ -197,28 +197,28 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
         }
-        val hint = TextView(this).apply {
+        val hintView = TextView(this).apply {
             text = "首次登录会自动保存账号密码，后续免输直进。"
             textSize = 12f
             setTextColor(Color.parseColor("#6E655B"))
             setPadding(0, 0, 0, pad / 2)
         }
         val urlInput = EditText(this).apply {
-            hint = "服务器地址"
+            setHint("服务器地址")
             setText(serverUrl())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
         val userInput = EditText(this).apply {
-            hint = "用户名"
+            setHint("用户名")
             setText(savedUser())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
         }
         val passInput = EditText(this).apply {
-            hint = "密码"
+            setHint("密码")
             setText(savedPass())
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
-        container.addView(hint)
+        container.addView(hintView)
         container.addView(urlInput)
         container.addView(userInput)
         container.addView(passInput)
