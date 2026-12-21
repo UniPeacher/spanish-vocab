@@ -68,11 +68,12 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(if (isNightMode()) Color.parseColor("#13110F") else Color.parseColor("#FAF7F2"))
         }
 
-        // Apply safe-area padding for edge-to-edge / cutout / gesture nav bar
+        // Apply safe-area padding once at the native container and consume insets
+        // so WebView does not apply env(safe-area-inset-*) a second time.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
+            WindowInsetsCompat.CONSUMED
         }
         root.addView(webView)
         setContentView(root)
